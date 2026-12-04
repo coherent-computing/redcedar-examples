@@ -13,7 +13,7 @@ The data is the Wisconsin breast cancer dataset (WDBC). Each row is a tumor samp
 measurements (the features) and a diagnosis (the class), M for malignant or B for benign. The
 script uses two files in the data/ folder:
   wdbc_train.csv         455 classified samples, with their diagnosis, to train the model
-  wdbc_unclassified.csv  114 other samples, with the measurements only, for the trained model
+  wdbc_unlabeled.csv  114 other samples, with the measurements only, for the trained model
                          to classify
 
 The same steps work for any table of samples with a class, such as equipment readings classified
@@ -44,7 +44,7 @@ import redcedar
 # The two data files described at the top
 
 train_file = "data/wdbc_train.csv"                 # 455 classified samples (diagnosis known), to train on
-unclassified_file = "data/wdbc_unclassified.csv"   # 114 samples, measurements only: diagnosis not yet known
+unlabeled_file = "data/wdbc_unlabeled.csv"   # 114 samples, measurements only: diagnosis not yet known
 
 # ==============================================================================
 # CONNECT TO A RED CEDAR SERVER
@@ -107,13 +107,13 @@ for layer, v in result["validation"].items():
 # ==============================================================================
 # 2. CLASSIFY SAMPLES USING THE TRAINED MODEL
 #
-# Now we apply the trained model to the 114 samples in wdbc_unclassified.csv, whose diagnosis is
+# Now we apply the trained model to the 114 samples in wdbc_unlabeled.csv, whose diagnosis is
 # not yet known. For each one it predicts the class, M or B, with a confidence: the probability
 # the model gives that class.
 #
 # inference.run() matches the file's columns to the training file's by name (using a trained
 # model on samples it hasn't seen is called inference), and output= writes the predictions to
-# wdbc_unclassified_predicted.csv. More in the User Guide: Predictions.
+# wdbc_unlabeled_predicted.csv. More in the User Guide: Predictions.
 
 CLASS_NAMES = {"M": "Malignant (M)", "B": "Benign (B)"}
 
@@ -121,7 +121,7 @@ CLASS_NAMES = {"M": "Malignant (M)", "B": "Benign (B)"}
 def plot_predicted_classes(predicted, png):
     """Print how many samples got each class and the first 10 with their confidence; plot the counts."""
     counts = {c: sum(str(r["prediction"]) == c for r in predicted) for c in CLASS_NAMES}
-    print(f"\nOf the {len(predicted)} unclassified samples, the model classifies "
+    print(f"\nOf the {len(predicted)} unlabeled samples, the model classifies "
           f"{counts['M']} as malignant (M) and {counts['B']} as benign (B).")
     print("\nThe first 10:")
     print(f"  {'Sample':>6}  {'Predicted':<14}  Confidence")
@@ -131,7 +131,7 @@ def plot_predicted_classes(predicted, png):
     plt.figure(figsize=(5, 3))
     plt.bar([CLASS_NAMES[c] for c in counts], list(counts.values()), color=["tab:red", "tab:blue"])
     plt.ylabel("Samples")
-    plt.title("Predicted classes of the unclassified samples")
+    plt.title("Predicted classes of the unlabeled samples")
     plt.tight_layout()
     plt.savefig(png)
     print(f"Chart saved to {png}")
@@ -139,7 +139,7 @@ def plot_predicted_classes(predicted, png):
 
 # Classify the samples and show the results
 print("\n2. Classify samples using the trained model")
-results = client.inference.run(train_id, unclassified_file, output="wdbc_unclassified_predicted.csv", verbose=True)
+results = client.inference.run(train_id, unlabeled_file, output="wdbc_unlabeled_predicted.csv", verbose=True)
 predicted = results["predictions"]
 plot_predicted_classes(predicted, "quick_start_classes.png")
 
@@ -148,14 +148,14 @@ plot_predicted_classes(predicted, "quick_start_classes.png")
 #
 # To see how well the model does, we compare its predicted classes with the actual ones. These
 # samples come from a public dataset, so their actual diagnoses are known: they are in
-# data/wdbc_unclassified_actual.csv, which the model never sees. With your own data there would
+# data/wdbc_unlabeled_actual.csv, which the model never sees. With your own data there would
 # be no such file.
 #
 # Unlike the test accuracy in step 1, which uses rows set aside from the training file, this
 # check uses a separate file, as a trained model is used in practice.
 
 print("\n3. Check the predicted classes")
-with open("data/wdbc_unclassified_actual.csv", newline="") as f:
+with open("data/wdbc_unlabeled_actual.csv", newline="") as f:
     actual = [row["diagnosis"] for row in csv.DictReader(f)]
 
 correct = sum(str(r["prediction"]) == a for r, a in zip(predicted, actual))

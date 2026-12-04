@@ -61,8 +61,8 @@ Start with `01_quick_start.ipynb`; the others go deeper into one topic each and 
 The `wdbc_` files in `data/` are the Breast Cancer Wisconsin (Diagnostic) dataset, split once at random into 80% and 20% with the same mix of diagnoses in both (scikit-learn `train_test_split`, `stratify` on the diagnosis, `random_state=42`). Each row has 30 measurements of a tumor sample and its diagnosis, `M` (malignant) or `B` (benign).
 
 - `wdbc_train.csv`: 455 classified samples, with their diagnosis in the last column, to train on.
-- `wdbc_unclassified.csv`: the other 114 samples, measurements only. They stand in for samples whose class is not yet known.
-- `wdbc_unclassified_actual.csv`: the actual diagnoses of those 114 samples, in the same order, used only to check the model's predicted classes.
+- `wdbc_unlabeled.csv`: the other 114 samples, measurements only. They stand in for samples whose class is not yet known.
+- `wdbc_unlabeled_actual.csv`: the actual diagnoses of those 114 samples, in the same order, used only to check the model's predicted classes.
 
 Notebooks 02 to 04 use the same dataset from the server's catalog (`wdbc`).
 

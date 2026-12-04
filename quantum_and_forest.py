@@ -9,14 +9,14 @@ setting, "model": "random_forest", chooses it.
 
 1. Train the quantum model (the same settings as the Quick Start)
 2. Train a random forest on the same file
-3. Classify the same unclassified samples with both, and check them against the actual classes
+3. Classify the same unlabeled samples with both, and check them against the actual classes
 4. Compare the features each model relies on
 
 The data is the Quick Start's: the Wisconsin breast cancer dataset (WDBC), 30 measurements per
 tumor sample and a diagnosis, M (malignant) or B (benign).
   wdbc_train.csv                455 classified samples, to train both models
-  wdbc_unclassified.csv         114 other samples, for the trained models to classify
-  wdbc_unclassified_actual.csv  their actual diagnoses, to check the predictions
+  wdbc_unlabeled.csv         114 other samples, for the trained models to classify
+  wdbc_unlabeled_actual.csv  their actual diagnoses, to check the predictions
 This is a demonstration on a public dataset, not a medical tool.
 
 Needs a Red Cedar server of version 2.0 or later (the random forest is new in 2.0). The server
@@ -31,7 +31,7 @@ import csv
 import redcedar
 
 train_file = "data/wdbc_train.csv"
-unclassified_file = "data/wdbc_unclassified.csv"
+unlabeled_file = "data/wdbc_unlabeled.csv"
 
 client = redcedar.connect()
 print(client.status())
@@ -75,16 +75,16 @@ print(f"Random forest: test accuracy {forest['test_accuracy']:.1%} ({forest['ela
 # ==============================================================================
 # 3. CLASSIFY THE SAME SAMPLES WITH BOTH
 #
-# Both models classify the 114 unclassified samples; the actual diagnoses, which neither model
+# Both models classify the 114 unlabeled samples; the actual diagnoses, which neither model
 # has seen, show how many each gets right.
 
-print("\n3. Classify the unclassified samples with both models")
-with open("data/wdbc_unclassified_actual.csv", newline="") as f:
+print("\n3. Classify the unlabeled samples with both models")
+with open("data/wdbc_unlabeled_actual.csv", newline="") as f:
     actual = [row["diagnosis"] for row in csv.DictReader(f)]
 
 predicted = {
-    "Quantum model": client.inference.run(quantum["train_id"], unclassified_file)["predictions"],
-    "Random forest": client.inference.run(forest["train_id"], unclassified_file)["predictions"],
+    "Quantum model": client.inference.run(quantum["train_id"], unlabeled_file)["predictions"],
+    "Random forest": client.inference.run(forest["train_id"], unlabeled_file)["predictions"],
 }
 print(f"\n  {'':14}  {'Correct':>12}  {'Malignant (M)':>14}  {'Benign (B)':>11}")
 for name, rows in predicted.items():
